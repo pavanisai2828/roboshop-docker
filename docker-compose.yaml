@@ -46,10 +46,47 @@ services:
       REDIS_HOST=redis
       CATALOGUE_HOST=catalogue
       CATALOGUE_PORT=8080
+  mysql:
+    build: ./mysql
+    image: pavani/mysql:v1
+    container_name: mysql
+    command: --mysql-native-password=ON --innodb-lock_wait_timeout=120
+    environmet:
+    MYSQL_ROOT_PASSWORD: Roboshop@1
+    
+  shipping:
+    build: ./shipping
+    image: pavani/shipping
+    container_name: shipping
+    environment:
+      CART_ENDPOINT=cart:8080
+      DB_HOST=<mysql>
+    depends_on:
+    - "cart"
+    - "mysql"
+  payment:
+    build: ./payment
+    image: pavani/payment
+    container_name: payment
+    environment:
+      CART_HOST=cart
+      CART_PORT=8080
+      USER_HOST=user
+      USER_PORT=8080
+      AMQP_HOST=rabbitmq
+    depends_on:
+      
 
+  
   redis:
     image: redis:7
     contanier_name: redis # docker run -d --name redis --network roboshop redis:7
+  rabbitmq:
+    image: rabbitrabbitmq:3
+    container_name: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: roboshop
+      RABBITMQ_DEFAULT_PASS: roboshop123
 
   networks:
     default:  # this means all the services in this file use this network
