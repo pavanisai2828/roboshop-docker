@@ -1,0 +1,62 @@
+name: roboshop
+services:
+  mongodb:
+    build: ./mongodb
+    image: pavani/mongodb:v1 # docker build -t joindevops/mongodb:4.0.0
+    container_name: mongodb # docker run -d --network roboshop joindevops/mongodb:4.0.0
+  catalogue:
+    build: ./catalogue
+    image: pavani/catalogue:v1
+    container_name: catalogue
+    depends_on:
+    - mongodb
+  frontend:
+    build: ./frontend
+    image: pavani/frontend:v1
+    container_name: frontend
+    ports:
+    - "80:80"
+    depends_on:
+    - catalogue
+    - user
+    - cart
+    - shipping
+    - payment
+
+  user:
+    build: ./user
+    image: pavani/user:v1
+    contanier_name: user
+    depends_on:
+    - redis
+    - mongodb
+    environemt:
+      MONGO=true
+      REDIS_URL='redis://redis:6379'
+      MONGO_URL="mongodb://mongodb:27017/users"
+
+  cart:
+    build: ./cart
+    image: pavani/cart:v1
+    container_name: cart
+    depends_on:
+    - redis
+    - catalogue
+    environment:
+      REDIS_HOST=redis
+      CATALOGUE_HOST=catalogue
+      CATALOGUE_PORT=8080
+
+  redis:
+    image: redis:7
+    contanier_name: redis # docker run -d --name redis --network roboshop redis:7
+
+  networks:
+    default:  # this means all the services in this file use this network
+    name: roboshop
+    driver: bridge
+    external: false # if true it should be created manually, if false docker creates this network
+
+  
+  
+
