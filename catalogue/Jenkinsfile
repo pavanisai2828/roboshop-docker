@@ -26,6 +26,7 @@ pipeline {
         stage('Read App version') {
             steps {
                 dir('catalogue') {
+                    sh 'pwd && cat package.json'
                     script {
                         def packageJson = readJSON file: 'package.json'
 
