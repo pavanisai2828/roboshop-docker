@@ -7,7 +7,7 @@ pipeline {
     environment {
         APP_NAME = 'roboshop-catalogue'
         NODE_ENV = 'production'
-        def APP_VERSION
+        def APP_VERSION = ""
     }
 
     options {
