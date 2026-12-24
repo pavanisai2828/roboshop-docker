@@ -1,4 +1,4 @@
-
+```groovy
 pipeline {
     agent {
         label 'catalogue-agent'
@@ -7,7 +7,7 @@ pipeline {
     environment {
         APP_NAME = 'roboshop-catalogue'
         NODE_ENV = 'production'
-        def APP_VERSION = ""
+        APP_VERSION = ''
     }
 
     options {
@@ -26,15 +26,13 @@ pipeline {
         stage('Read App version') {
             steps {
                 dir('catalogue') {
-                    sh 'pwd && cat package.json'
                     script {
                         def packageJson = readJSON file: 'package.json'
 
-                        // Extract the application version
-                        APP_VERSION = packageJson.version
+                        env.APP_VERSION = packageJson['version'].toString()
 
-                        echo "Application Name: ${APP_NAME}"
-                        echo "Application Version: ${APP_VERSION}"
+                        echo "Application Name: ${env.APP_NAME}"
+                        echo "Application Version: ${env.APP_VERSION}"
                     }
                 }
             }
@@ -58,13 +56,11 @@ pipeline {
         stage('Docker Image Build') {
             steps {
                 dir('catalogue') {
-                    sh '''
-                        docker build -t ${APP_NAME}:${APP_VERSION} .
-                    '''
-
+                    sh "docker build -t ${env.APP_NAME}:${env.APP_VERSION} ."
                     sh 'docker images'
                 }
             }
         }
     }
 }
+```
