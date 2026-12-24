@@ -52,7 +52,7 @@ pipeline {
         stage('Docker Image Build') {
             steps {
                 dir('catalogue') {
-                    sh "docker build -t ${env.APP_NAME}:${env.APP_VERSION} ."
+                    sh "docker build -t ${APP_NAME}:${APP_VERSION} ."
                     sh 'docker images'
                 }
             }
