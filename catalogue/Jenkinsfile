@@ -1,19 +1,21 @@
 
 pipeline {
     agent {
-    label 'catalogue-agent'
+        label 'catalogue-agent'
     }
 
     environment {
-        APP_NAME = 'Roboshop-Catalogue'
+        APP_NAME = 'roboshop-catalogue'
         NODE_ENV = 'production'
         APP_VERSION = ''
     }
+
     options {
         skipDefaultCheckout(true)
     }
 
     stages {
+
         stage('Git checkout') {
             steps {
                 echo "Checking out catalogue source code"
@@ -26,9 +28,12 @@ pipeline {
                 dir('catalogue') {
                     script {
                         def packageJson = readJSON file: 'package.json'
-                        // Extract the version property
-                        APP_VERSION = packageJson.version
-                        echo "The application version is: ${APP_VERSION}"
+
+                        // Extract the application version
+                        env.APP_VERSION = packageJson.version
+
+                        echo "Application Name: ${APP_NAME}"
+                        echo "Application Version: ${APP_VERSION}"
                     }
                 }
             }
@@ -41,10 +46,23 @@ pipeline {
                 }
             }
         }
-        stage ('Verify Docker') {
+
+        stage('Verify Docker') {
             steps {
                 sh 'docker --version'
                 sh 'docker info'
+            }
+        }
+
+        stage('Docker Image Build') {
+            steps {
+                dir('catalogue') {
+                    sh '''
+                        docker build -t ${APP_NAME}:${APP_VERSION} .
+                    '''
+
+                    sh 'docker images'
+                }
             }
         }
     }
