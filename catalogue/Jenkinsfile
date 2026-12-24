@@ -23,10 +23,9 @@ pipeline {
                 dir('catalogue') {
                     script {
                         def packageJson = readJSON file: 'package.json'
-
-                        env.APP_VERSION = packageJson.version
-
-                        echo "The application version is: ${env.APP_VERSION}"
+                        // Extract the version property
+                        APP_VERSION = packageJson.version
+                        echo "The application version is: ${APP_VERSION}"
                     }
                 }
             }
