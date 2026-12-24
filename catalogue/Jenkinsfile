@@ -32,8 +32,8 @@ pipeline {
                         // Extract the application version
                         env.APP_VERSION = packageJson.version
 
-                        echo "Application Name: ${APP_NAME}"
-                        echo "Application Version: ${APP_VERSION}"
+                        echo "Application Name: ${env.APP_NAME}"
+                        echo "Application Version: ${env.APP_VERSION}"
                     }
                 }
             }
