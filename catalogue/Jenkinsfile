@@ -1,0 +1,43 @@
+
+pipeline {
+    agent {
+    label 'catalogue-agent'
+    }
+
+    environment {
+        APP_NAME = 'Roboshop-Catalogue'
+        NODE_ENV = 'production'
+        APP_VERSION = ''
+    }
+
+    stages {
+        stage('Git checkout') {
+            steps {
+                echo "Checking out catalogue source code"
+                checkout scm
+            }
+        }
+
+        stage('Read App version') {
+            steps {
+                dir('catalogue') {
+                    script {
+                        def packageJson = readJSON file: 'package.json'
+
+                        env.APP_VERSION = packageJson.version
+
+                        echo "The application version is: ${env.APP_VERSION}"
+                    }
+                }
+            }
+        }
+
+        stage('Install dependencies') {
+            steps {
+                dir('catalogue') {
+                    sh 'npm install'
+                }
+            }
+        }
+    }
+}
