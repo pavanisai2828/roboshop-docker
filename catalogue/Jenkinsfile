@@ -9,6 +9,9 @@ pipeline {
         NODE_ENV = 'production'
         APP_VERSION = ''
     }
+    options {
+        skipDefaultCheckout(true)
+    }
 
     stages {
         stage('Git checkout') {
