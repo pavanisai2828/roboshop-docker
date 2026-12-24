@@ -6,7 +6,7 @@ pipeline {
     environment {
         APP_NAME = 'roboshop-catalogue'
         NODE_ENV = 'production'
-        APP_VERSION = ''
+        def APP_VERSION = ''
     }
 
     options {
@@ -22,17 +22,14 @@ pipeline {
             }
         }
 
-        stage('Read App version') {
+        stage('Read version') {
             steps {
-                dir('catalogue') {
-                    script {
-                        def packageJson = readJSON file: 'package.json'
+                script {
+                    def packageJson = readJSON file: 'catalogue/package.json'
 
-                        env.APP_VERSION = packageJson['version'].toString()
+                    APP_VERSION = packageJson.version
 
-                        echo "Application Name: ${env.APP_NAME}"
-                        echo "Application Version: ${env.APP_VERSION}"
-                    }
+                    echo "The application version is: ${APP_VERSION}"
                 }
             }
         }
