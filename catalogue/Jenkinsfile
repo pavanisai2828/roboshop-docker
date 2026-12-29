@@ -48,18 +48,9 @@ pipeline {
                 sh 'docker info'
             }
         }
-
-        stage('Docker Image Build') {
-            steps {
-                dir('catalogue') {
-                    sh "docker build -t ${APP_NAME}:${APP_VERSION} ."
-                    sh 'docker images'
-                }
-            }
-        }
         stage('SonarQube Analysis') {
             steps {
-                echo "Scanning"
+                echo "Scanning Catalogue source code"
                 dir ('catalogue') {
                     withSonarQubeEnv('sonarqube-server') {
                         sh '''
@@ -69,5 +60,15 @@ pipeline {
                 }
             }
         }
+
+        stage('Docker Image Build') {
+            steps {
+                dir('catalogue') {
+                    sh "docker build -t ${APP_NAME}:${APP_VERSION} ."
+                    sh 'docker images'
+                }
+            }
+        }
+        
     }
 }
