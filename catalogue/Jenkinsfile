@@ -53,14 +53,14 @@ pipeline {
                 echo "Scanning Catalogue source code"
                 dir ('catalogue') {
                     withSonarQubeEnv('sonarqube-server') {
-                        sh '''
-                            sonar-scanner
-                        '''
+                        script {
+                            def scannerHome = tool 'SonarScanner'
+                            sh "${scannerHome}/bin/sonar-scanner"
+                        }
                     }
                 }
             }
         }
-
         stage('Docker Image Build') {
             steps {
                 dir('catalogue') {
