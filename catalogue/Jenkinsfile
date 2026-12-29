@@ -59,15 +59,12 @@ pipeline {
         }
         stage('SonarQube Analysis') {
             steps {
+                echo "Scanning"
                 dir ('catalogue') {
                     withSonarQubeEnv('sonarqube-server') {
                         sh '''
-                            ${SONAR_RUNNER_HOME}/bin/sonar-scanner \
-                            -Dsonar.projectKey=roboshop-catalogue \
-                            -Dsonar.projectName="roboshop-catalogue \
-                            -Dsonar.sources=.\
-                            -Dsonar.projectVersion= ${APP_VERSION}
-                            '''
+                            sonar-scanner
+                        '''
                     }
                 }
             }
