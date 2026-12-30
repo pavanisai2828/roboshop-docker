@@ -6,6 +6,7 @@ pipeline {
     environment {
         APP_NAME = 'roboshop-catalogue'
         NODE_ENV = 'production'
+        ECR_REPO = '710908948613.dkr.ecr.us-east-1.amazonaws.com/roboshop-catalogue'
         def APP_VERSION = ''
     }
 
@@ -63,14 +64,30 @@ pipeline {
         }
         stage('Quality Gate') {
             steps {
-                timeout(time:5,unit: 'MINUTES') {
+                timeout(time: 5, unit: 'MINUTES') {
                     script {
-                        def qualityGate =waitForwaitForQualityGate()
-                        echo "QUality Gate staus: ${qualityGate.status}"
-                        if(qualityGate.status != 'OK') {
-                            error "Pipeline stopped : SonarQube Quality Gate failed!"
+                        def qualityGate = waitForQualityGate()
+
+                        echo "Quality Gate Status: ${qualityGate.status}"
+
+                        if (qualityGate.status != 'OK') {
+                            error "Pipeline stopped: SonarQube Quality Gate failed!"
                         }
                     }
+                }
+            }
+        }
+
+        stage('ECR Login') {
+            steps {
+                withCredentials([
+                    [$class: 'AmazonWebServicesCredentialsBinding',
+                    credentialsId: 'aws-ecr-credentials']
+                ]) {
+                    sh '''
+                        aws ecr get-login-password --region us-east-1 |
+                        docker login --username AWS --password-stdin 710908948613.dkr.ecr.us-east-1.amazonaws.com
+                    '''
                 }
             }
         }
@@ -83,5 +100,21 @@ pipeline {
             }
         }
         
+        stage('Docker Image Tag') {
+            steps {
+                sh """
+                    docker tag ${APP_NAME}:${APP_VERSION} ${ECR_REPO}:${APP_VERSION}
+                """
+
+                sh 'docker images'
+            }
+        }
+        stage('Docker Image Push') {
+            steps {
+                sh """
+                    docker push ${ECR_REPO}:${APP_VERSION}
+                """
+            }
+        }
     }
 }
