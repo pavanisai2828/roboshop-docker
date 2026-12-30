@@ -61,6 +61,19 @@ pipeline {
                 }
             }
         }
+        stage('Quality Gate') {
+            steps {
+                timeout(time:5,unit: 'MINUTES') {
+                    script {
+                        def qualityGate =waitForwaitForQualityGate()
+                        echo "QUality Gate staus: ${qualityGate.status}"
+                        if(qualityGate.status != 'OK') {
+                            error "Pipeline stopped : SonarQube Quality Gate failed!"
+                        }
+                    }
+                }
+            }
+        }
         stage('Docker Image Build') {
             steps {
                 dir('catalogue') {
